@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiffin – Food delivery and dining out</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fafaf7;--surface:#fff;--ink:#1e2a24;--muted:#66726b;--line:#e4e6df;--accent:#d93a2b;--accent-ink:#fff;--leaf:#1f5b45;--sun:#f4b73f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--surface:#1b241f;--ink:#eef2ee;--muted:#9aa7a0;--line:#2c3832;--accent:#ff6a57;--accent-ink:#1a0d0a;--leaf:#6fcaa2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121815;--surface:#1b241f;--ink:#eef2ee;--muted:#9aa7a0;--line:#2c3832;--accent:#ff6a57;--accent-ink:#1a0d0a;--leaf:#6fcaa2;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;margin:0;line-height:1.1}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:16px;height:64px}
+.logo{font:800 26px "Bricolage Grotesque",sans-serif;color:var(--accent);letter-spacing:-.02em}
+.nav .sp{flex:1}
+.nav a{color:var(--ink);text-decoration:none;font-weight:500;padding:8px 4px}
+.btn{border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+@media(max-width:640px){.nav a{display:none}}
+.hero{padding:48px 0 32px}
+.hero h1{font-size:clamp(38px,7vw,72px);font-weight:800;letter-spacing:-.03em;max-width:14ch}
+.hero p{color:var(--muted);font-size:18px;margin:14px 0 28px;max-width:46ch}
+.search{display:flex;flex-wrap:wrap;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 28px rgba(30,42,36,.08)}
+.search label{display:flex;align-items:center;gap:10px;padding:0 16px;flex:1 1 220px;min-height:56px}
+.search label+label{border-left:1px solid var(--line)}
+.search input{border:0;background:transparent;width:100%;outline:0;padding:14px 0}
+.search .btn{border-radius:0;padding:0 28px;min-height:56px;flex:0 0 auto}
+@media(max-width:640px){.search label+label{border-left:0;border-top:1px solid var(--line)}.search .btn{width:100%}}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0 8px}
+.mode{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:18px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s}
+.mode:hover{transform:translateY(-2px);border-color:var(--accent)}
+.mode[aria-pressed="true"]{border:2px solid var(--accent);padding:17px}
+.mode .e{font-size:30px}.mode b{font:700 18px "Bricolage Grotesque",sans-serif}.mode span{color:var(--muted);font-size:14px}
+@media(max-width:640px){.mode span{display:none}.mode{padding:14px}}
+section{padding:28px 0}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+.sec-h h2{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.sec-h small{color:var(--muted)}
+.chips{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;width:88px;background:none;border:0;cursor:pointer;color:var(--muted);font-size:14px}
+.chip i{font-style:normal;font-size:34px;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);transition:border-color .15s}
+.chip[aria-pressed="true"]{color:var(--ink);font-weight:700}
+.chip[aria-pressed="true"] i{border-color:var(--accent)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;cursor:pointer;font-size:14px}
+.pill[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{height:150px;display:grid;place-items:center;font-size:64px;position:relative}
+.offer{position:absolute;left:0;bottom:12px;background:var(--ink);color:var(--bg);font:700 13px "DM Sans",sans-serif;padding:4px 10px;border-radius:0 8px 8px 0}
+.fav{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#444;cursor:pointer;font-size:18px}
+.fav[aria-pressed="true"]{color:var(--accent)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3{font-size:19px;font-weight:700}
+.rate{background:var(--leaf);color:#fff;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px;white-space:nowrap}
+:root[data-theme="dark"] .rate{color:#0c1f17}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rate{color:#0c1f17}}
+.meta{color:var(--muted);font-size:14px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.apps{background:var(--leaf);color:#fff;border-radius:22px;padding:36px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+:root[data-theme="dark"] .apps{color:#0c1f17}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .apps{color:#0c1f17}}
+.apps h2{font-size:30px;max-width:18ch}.apps p{margin:8px 0 0;opacity:.85}
+.apps .btn{background:#fff;color:#14342b}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0;color:var(--muted);font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="logo">tiffin</div><div class="sp"></div>
+  <a href="#restaurants">Restaurants</a><a href="#app">Get the app</a>
+  <button class="btn ghost" data-toast="Log in is not connected in this demo.">Log in</button>
+  <button class="btn" data-toast="Sign up is not connected in this demo.">Sign up</button>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Hungry? Dinner’s on its way.</h1>
+    <p>Order from restaurants near you, book a table, or find tonight’s best late-night bite.</p>
+    <form class="search" id="searchForm" role="search" onsubmit="return false">
+      <label><span aria-hidden="true">📍</span><input id="loc" value="Sector 15, Faridabad" aria-label="Delivery location"></label>
+      <label><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="Search for a restaurant or dish" aria-label="Search restaurants or dishes"></label>
+      <button class="btn" type="button" id="go">Find food</button>
+    </form>
+    <div class="modes" id="modes">
+      <button class="mode" data-mode="delivery" aria-pressed="true"><span class="e">🛵</span><b>Order online</b><span>Delivery in 30–40 min</span></button>
+      <button class="mode" data-mode="dining" aria-pressed="false"><span class="e">🍽️</span><b>Dine out</b><span>Book a table, get offers</span></button>
+      <button class="mode" data-mode="night" aria-pressed="false"><span class="e">🌙</span><b>Late night</b><span>Open after 11 PM</span></button>
+    </div>
+  </div>
+
+  <section aria-labelledby="cuis">
+    <div class="sec-h"><h2 id="cuis">What’s on your mind?</h2></div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section id="restaurants" aria-labelledby="rest">
+    <div class="sec-h"><h2 id="rest">Restaurants near you</h2><small id="count"></small></div>
+    <div class="filters" id="filters">
+      <button class="pill" data-f="rating" aria-pressed="false">Rating 4.0+</button>
+      <button class="pill" data-f="fast" aria-pressed="false">Under 30 min</button>
+      <button class="pill" data-f="veg" aria-pressed="false">Pure veg</button>
+      <button class="pill" data-f="offer" aria-pressed="false">Has offers</button>
+      <button class="pill" data-f="sort" aria-pressed="false">Sort: Top rated</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="app"><div class="apps">
+    <div><h2>Get the Tiffin app</h2><p>Track your order live and save your favourite places.</p></div>
+    <button class="btn" data-toast="App links are not connected in this demo.">Send me a download link</button>
+  </div></section>
+</main>
+
+<footer><div class="wrap">© 2026 Tiffin. Sample restaurants and prices for demonstration only.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var CUISINES=[["all","🍽️","All"],["North Indian","🍛","North Indian"],["Biryani","🍚","Biryani"],["Pizza","🍕","Pizza"],["Burger","🍔","Burgers"],["Chinese","🥡","Chinese"],["South Indian","🥞","South Indian"],["Desserts","🍰","Desserts"],["Rolls","🌯","Rolls"]];
+var R=[
+{n:"Punjab Rasoi",c:"North Indian",e:"🍛",r:4.4,t:28,p:350,v:0,o:"20% off",night:0,dine:1,bg:"#f6d9a8"},
+{n:"Dum Pukht Biryani House",c:"Biryani",e:"🍚",r:4.3,t:35,p:300,v:0,o:"Free delivery",night:1,dine:0,bg:"#f4c6a5"},
+{n:"Slice of Italy",c:"Pizza",e:"🍕",r:4.1,t:30,p:450,v:0,o:"",night:1,dine:1,bg:"#f7c9c0"},
+{n:"The Burger Shed",c:"Burger",e:"🍔",r:3.9,t:25,p:250,v:0,o:"₹100 off",night:1,dine:0,bg:"#f3dca0"},
+{n:"Wok & Roll",c:"Chinese",e:"🥡",r:4.0,t:32,p:300,v:0,o:"",night:0,dine:1,bg:"#d5e6c4"},
+{n:"Murugan Idli Corner",c:"South Indian",e:"🥞",r:4.5,t:22,p:180,v:1,o:"10% off",night:0,dine:0,bg:"#e9dcc3"},
+{n:"Meetha Mohalla",c:"Desserts",e:"🍰",r:4.2,t:27,p:200,v:1,o:"Buy 1 get 1",night:1,dine:0,bg:"#f4cfe0"},
+{n:"Roll Express",c:"Rolls",e:"🌯",r:3.8,t:20,p:150,v:0,o:"",night:1,dine:0,bg:"#d8e0f0"},
+{n:"Shree Bhojnalaya",c:"North Indian",e:"🍲",r:4.2,t:33,p:280,v:1,o:"15% off",night:0,dine:1,bg:"#f9e0b7"},
+{n:"Kebab Junction",c:"North Indian",e:"🍢",r:4.6,t:38,p:500,v:0,o:"",night:1,dine:1,bg:"#efc6b0"},
+{n:"Little Italy Pizzeria",c:"Pizza",e:"🍕",r:4.4,t:36,p:550,v:1,o:"20% off",night:0,dine:1,bg:"#f6d3c4"},
+{n:"Sweet Tooth Bakery",c:"Desserts",e:"🧁",r:4.0,t:24,p:220,v:1,o:"",night:0,dine:0,bg:"#f1d9ec"}
+];
+var S={mode:"delivery",cuisine:"all",q:"",f:{rating:0,fast:0,veg:0,offer:0,sort:0}};
+var $=function(i){return document.getElementById(i)};
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.x);toast.x=setTimeout(function(){t.classList.remove("on")},2200)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function chips(){$("chips").innerHTML=CUISINES.map(function(c){return '<button class="chip" data-c="'+c[0]+'" aria-pressed="'+(S.cuisine===c[0])+'"><i>'+c[1]+'</i>'+c[2]+'</button>'}).join("")}
+function render(){
+  var q=S.q.trim().toLowerCase();
+  var list=R.filter(function(x){
+    if(S.mode==="dining"&&!x.dine)return false;
+    if(S.mode==="night"&&!x.night)return false;
+    if(S.cuisine!=="all"&&x.c!==S.cuisine)return false;
+    if(q&&(x.n+" "+x.c).toLowerCase().indexOf(q)<0)return false;
+    if(S.f.rating&&x.r<4)return false;
+    if(S.f.fast&&x.t>=30)return false;
+    if(S.f.veg&&!x.v)return false;
+    if(S.f.offer&&!x.o)return false;
+    return true});
+  if(S.f.sort)list.sort(function(a,b){return b.r-a.r});
+  $("count").textContent=list.length+(list.length===1?" place":" places");
+  $("grid").innerHTML=list.length?list.map(function(x){
+    var i=R.indexOf(x);
+    return '<article class="card"><div class="thumb" style="background:'+x.bg+'"><span aria-hidden="true">'+x.e+'</span>'+(x.o?'<span class="offer">'+esc(x.o)+'</span>':'')+'<button class="fav" data-i="'+i+'" aria-pressed="'+(!!x.fav)+'" aria-label="Save '+esc(x.n)+'">'+(x.fav?"♥":"♡")+'</button></div><div class="body"><div class="row"><h3>'+esc(x.n)+'</h3><span class="rate">★ '+x.r.toFixed(1)+'</span></div><div class="meta">'+esc(x.c)+(x.v?" · Pure veg":"")+'</div><div class="meta">₹'+x.p+' for two · '+x.t+' min</div></div></article>'}).join("")
+  :'<div class="empty"><b>No places match yet</b>Try removing a filter or searching for something else.</div>';
+}
+$("chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;S.cuisine=b.dataset.c;chips();render()});
+$("modes").addEventListener("click",function(e){var b=e.target.closest(".mode");if(!b)return;S.mode=b.dataset.mode;document.querySelectorAll(".mode").forEach(function(m){m.setAttribute("aria-pressed",m===b)});render()});
+$("filters").addEventListener("click",function(e){var b=e.target.closest(".pill");if(!b)return;var k=b.dataset.f;S.f[k]=S.f[k]?0:1;b.setAttribute("aria-pressed",!!S.f[k]);render()});
+$("grid").addEventListener("click",function(e){var b=e.target.closest(".fav");if(!b)return;var x=R[+b.dataset.i];x.fav=!x.fav;toast(x.fav?"Saved "+x.n:"Removed "+x.n);render()});
+$("q").addEventListener("input",function(e){S.q=e.target.value;render()});
+$("go").addEventListener("click",function(){render();$("restaurants").scrollIntoView({behavior:"smooth"})});
+$("q").addEventListener("keydown",function(e){if(e.key==="Enter"){$("go").click()}});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-toast]");if(b)toast(b.dataset.toast)});
+chips();render();
+</script>
+</body>
+</html>
