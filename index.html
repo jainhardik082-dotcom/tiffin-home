@@ -74,18 +74,50 @@ section{padding:28px 0}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0;color:var(--muted);font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+.back{display:inline-block;margin:20px 0 8px;color:var(--muted);text-decoration:none;font-weight:500}
+.mh{display:flex;gap:18px;align-items:center;border-radius:18px;padding:22px;margin:8px 0 22px;color:#1e2a24}
+.mh span{font-size:56px}.mh h2{font-size:32px}
+.dishes{display:grid;gap:12px}
+.dish{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.dish .e{font-size:34px}.dish .info{flex:1}.dish h3{font-size:17px}
+.vd{display:inline-block;width:12px;height:12px;border:2px solid #2e9d58;border-radius:3px;margin-right:6px;vertical-align:middle;position:relative}
+.vd::after{content:"";position:absolute;inset:2px;border-radius:50%;background:#2e9d58}
+.vd.nv{border-color:#c0392b}.vd.nv::after{background:#c0392b}
+.add{border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-weight:700;border-radius:10px;padding:7px 20px;cursor:pointer}
+.qty{display:inline-flex;align-items:center;gap:12px;border:1.5px solid var(--accent);border-radius:10px;padding:3px 8px}
+.qty button{border:0;background:none;color:var(--accent);font-size:20px;font-weight:700;cursor:pointer;width:28px;height:28px}
+.bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:1080px;margin:0 auto;background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:14px 20px;display:flex;justify-content:space-between;text-decoration:none;font-weight:700;z-index:6}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px}
+.panel h3{font-size:19px}
+.line{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.tot{font-weight:700;font-size:18px;border-top:1px dashed var(--line);padding-top:10px}
+.btn.big{display:block;text-align:center;text-decoration:none;width:100%;padding:15px;font-size:17px}
+.btn:disabled{opacity:.6;cursor:wait}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.f input{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:16px;color:var(--ink)}
+.pm{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.note{font-size:13px;color:var(--muted);margin:0;background:rgba(244,183,63,.18);padding:8px 10px;border-radius:8px}
+.err{color:var(--accent);font-weight:500;margin:0;min-height:1.2em}
+.ok{width:84px;height:84px;border-radius:50%;background:var(--leaf);color:var(--bg);display:grid;place-items:center;font-size:44px;margin:30px auto 16px}
+.center{text-align:center;max-width:520px;margin:0 auto}
+.center .panel{text-align:left}
+#v-menu,#v-cart,#v-pay,#v-done{padding-bottom:90px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
-  <div class="logo">tiffin</div><div class="sp"></div>
+  <a class="logo" href="#home" style="text-decoration:none;color:var(--accent)">tiffin</a><div class="sp"></div>
   <a href="#restaurants">Restaurants</a><a href="#app">Get the app</a>
-  <button class="btn ghost" data-toast="Log in is not connected in this demo.">Log in</button>
+  <a class="btn ghost" href="#cart" style="text-decoration:none">🛒 Cart <b id="cc">0</b></a>
   <button class="btn" data-toast="Sign up is not connected in this demo.">Sign up</button>
 </div></header>
 
 <main class="wrap">
+<div id="v-home">
   <div class="hero">
     <h1>Hungry? Dinner’s on its way.</h1>
     <p>Order from restaurants near you, book a table, or find tonight’s best late-night bite.</p>
@@ -122,6 +154,8 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0;color:var
     <div><h2>Get the Tiffin app</h2><p>Track your order live and save your favourite places.</p></div>
     <button class="btn" data-toast="App links are not connected in this demo.">Send me a download link</button>
   </div></section>
+</div>
+<div id="v-menu" hidden></div><div id="v-cart" hidden></div><div id="v-pay" hidden></div><div id="v-done" hidden></div>
 </main>
 
 <footer><div class="wrap">© 2026 Tiffin. Sample restaurants and prices for demonstration only.</div></footer>
@@ -164,18 +198,71 @@ function render(){
   $("count").textContent=list.length+(list.length===1?" place":" places");
   $("grid").innerHTML=list.length?list.map(function(x){
     var i=R.indexOf(x);
-    return '<article class="card"><div class="thumb" style="background:'+x.bg+'"><span aria-hidden="true">'+x.e+'</span>'+(x.o?'<span class="offer">'+esc(x.o)+'</span>':'')+'<button class="fav" data-i="'+i+'" aria-pressed="'+(!!x.fav)+'" aria-label="Save '+esc(x.n)+'">'+(x.fav?"♥":"♡")+'</button></div><div class="body"><div class="row"><h3>'+esc(x.n)+'</h3><span class="rate">★ '+x.r.toFixed(1)+'</span></div><div class="meta">'+esc(x.c)+(x.v?" · Pure veg":"")+'</div><div class="meta">₹'+x.p+' for two · '+x.t+' min</div></div></article>'}).join("")
+    return '<article class="card" data-open="'+i+'" tabindex="0" role="link" aria-label="Open '+esc(x.n)+' menu" style="cursor:pointer"><div class="thumb" style="background:'+x.bg+'"><span aria-hidden="true">'+x.e+'</span>'+(x.o?'<span class="offer">'+esc(x.o)+'</span>':'')+'<button class="fav" data-i="'+i+'" aria-pressed="'+(!!x.fav)+'" aria-label="Save '+esc(x.n)+'">'+(x.fav?"♥":"♡")+'</button></div><div class="body"><div class="row"><h3>'+esc(x.n)+'</h3><span class="rate">★ '+x.r.toFixed(1)+'</span></div><div class="meta">'+esc(x.c)+(x.v?" · Pure veg":"")+'</div><div class="meta">₹'+x.p+' for two · '+x.t+' min</div></div></article>'}).join("")
   :'<div class="empty"><b>No places match yet</b>Try removing a filter or searching for something else.</div>';
 }
 $("chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;S.cuisine=b.dataset.c;chips();render()});
 $("modes").addEventListener("click",function(e){var b=e.target.closest(".mode");if(!b)return;S.mode=b.dataset.mode;document.querySelectorAll(".mode").forEach(function(m){m.setAttribute("aria-pressed",m===b)});render()});
 $("filters").addEventListener("click",function(e){var b=e.target.closest(".pill");if(!b)return;var k=b.dataset.f;S.f[k]=S.f[k]?0:1;b.setAttribute("aria-pressed",!!S.f[k]);render()});
-$("grid").addEventListener("click",function(e){var b=e.target.closest(".fav");if(!b)return;var x=R[+b.dataset.i];x.fav=!x.fav;toast(x.fav?"Saved "+x.n:"Removed "+x.n);render()});
+$("grid").addEventListener("click",function(e){var b=e.target.closest(".fav");if(b){var x=R[+b.dataset.i];x.fav=!x.fav;toast(x.fav?"Saved "+x.n:"Removed "+x.n);render();return}var c=e.target.closest("[data-open]");if(c)location.hash="menu-"+c.dataset.open});
+$("grid").addEventListener("keydown",function(e){var c=e.target.closest("[data-open]");if(c&&e.key==="Enter"&&e.target===c)location.hash="menu-"+c.dataset.open});
 $("q").addEventListener("input",function(e){S.q=e.target.value;render()});
 $("go").addEventListener("click",function(){render();$("restaurants").scrollIntoView({behavior:"smooth"})});
 $("q").addEventListener("keydown",function(e){if(e.key==="Enter"){$("go").click()}});
 document.addEventListener("click",function(e){var b=e.target.closest("[data-toast]");if(b)toast(b.dataset.toast)});
-chips();render();
+
+var MENU={
+"North Indian":[["Butter Chicken",320,0,"🍗"],["Paneer Tikka Masala",280,1,"🧀"],["Dal Makhani",220,1,"🥘"],["Garlic Naan",60,1,"🫓"],["Jeera Rice",140,1,"🍚"]],
+"Biryani":[["Chicken Dum Biryani",320,0,"🍚"],["Veg Biryani",240,1,"🥗"],["Mutton Biryani",420,0,"🍖"],["Raita",60,1,"🥣"],["Mirchi Ka Salan",90,1,"🌶️"]],
+"Pizza":[["Margherita",299,1,"🍕"],["Farmhouse",399,1,"🍕"],["Pepperoni",449,0,"🍕"],["Garlic Bread",129,1,"🥖"],["Choco Lava Cake",109,1,"🍫"]],
+"Burger":[["Classic Veg Burger",129,1,"🍔"],["Chicken Zinger",189,0,"🍗"],["Peri Peri Fries",99,1,"🍟"],["Cheese Shake",149,1,"🥤"]],
+"Chinese":[["Veg Hakka Noodles",190,1,"🍜"],["Chilli Chicken",260,0,"🌶️"],["Veg Manchurian",210,1,"🥡"],["Fried Rice",180,1,"🍚"]],
+"South Indian":[["Idli Sambar",90,1,"🥞"],["Masala Dosa",130,1,"🥞"],["Medu Vada",80,1,"🍩"],["Filter Coffee",50,1,"☕"]],
+"Desserts":[["Gulab Jamun",90,1,"🍡"],["Rasmalai",120,1,"🍮"],["Chocolate Brownie",140,1,"🍫"],["Kulfi Falooda",150,1,"🍨"]],
+"Rolls":[["Paneer Kathi Roll",120,1,"🌯"],["Chicken Tikka Roll",150,0,"🌯"],["Egg Roll",100,0,"🌯"],["Cold Coffee",90,1,"🥤"]]};
+var C={r:-1,it:{}},last=null;
+function rs(n){return "₹"+n}
+function items(ri){var r=R[ri];return MENU[r.c].filter(function(d){return !r.v||d[2]})}
+function cnt(){var n=0;for(var k in C.it)n+=C.it[k].q;return n}
+function bill(){var s=0;for(var k in C.it)s+=C.it[k].p*C.it[k].q;var d=s&&s<500?30:0,t=Math.round(s*.05);return{s:s,d:d,t:t,g:s+d+t}}
+function badge(){$("cc").textContent=cnt()}
+function chg(ri,name,dl){
+  if(C.r!==ri){if(dl<0)return;if(cnt())toast("Cart cleared. New order from "+R[ri].n);C={r:ri,it:{}}}
+  var d=items(ri).filter(function(x){return x[0]===name})[0],o=C.it[name]||(C.it[name]={p:d[1],e:d[3],q:0});
+  o.q+=dl;if(o.q<=0)delete C.it[name];if(!cnt())C.r=-1;badge()}
+function qty(n,q){return '<span class="qty"><button data-n="'+esc(n)+'" data-d="-1" aria-label="Remove one '+esc(n)+'">−</button><b>'+q+'</b><button data-n="'+esc(n)+'" data-d="1" aria-label="Add one '+esc(n)+'">+</button></span>'}
+function billHTML(b){return '<div class="panel"><h3>Bill details</h3><div class="line"><span>Item total</span><span>'+rs(b.s)+'</span></div><div class="line"><span>Delivery fee</span><span>'+(b.d?rs(b.d):"Free")+'</span></div><div class="line"><span>Taxes (5%)</span><span>'+rs(b.t)+'</span></div><div class="line tot"><span>To pay</span><span>'+rs(b.g)+'</span></div></div>'}
+function view(id){["home","menu","cart","pay","done"].forEach(function(v){$("v-"+v).hidden=v!==id})}
+function menu(ri){var r=R[ri];view("menu");
+  $("v-menu").innerHTML='<a class="back" href="#home">‹ All restaurants</a><div class="mh" style="background:'+r.bg+'"><span aria-hidden="true">'+r.e+'</span><div><h2>'+esc(r.n)+'</h2><div>★ '+r.r.toFixed(1)+' · '+esc(r.c)+' · '+r.t+' min · ₹'+r.p+' for two</div>'+(r.o?'<div><b>'+esc(r.o)+'</b></div>':'')+'</div></div><div class="dishes">'+items(ri).map(function(d){var q=C.r===ri&&C.it[d[0]]?C.it[d[0]].q:0;return '<div class="dish"><span class="e" aria-hidden="true">'+d[3]+'</span><div class="info"><h3><i class="vd'+(d[2]?'':' nv')+'" title="'+(d[2]?'Veg':'Non-veg')+'"></i>'+esc(d[0])+'</h3><div class="meta">'+rs(d[1])+'</div></div>'+(q?qty(d[0],q):'<button class="add" data-n="'+esc(d[0])+'" data-d="1">Add</button>')+'</div>'}).join("")+'</div>'+(cnt()&&C.r===ri?'<a class="bar" href="#cart"><span>'+cnt()+(cnt()===1?' item · ':' items · ')+rs(bill().s)+'</span><span>View cart</span></a>':'')}
+function cartV(){view("cart");var n=cnt(),b=bill();
+  $("v-cart").innerHTML='<a class="back" href="#'+(n?"menu-"+C.r:"home")+'">‹ '+(n?"Add more items":"Browse restaurants")+'</a><h2>Your cart</h2>'+(n?'<p class="meta">From '+esc(R[C.r].n)+'</p><div class="panel">'+Object.keys(C.it).map(function(k){var o=C.it[k];return '<div class="line"><span>'+o.e+' '+esc(k)+'</span>'+qty(k,o.q)+'<b>'+rs(o.p*o.q)+'</b></div>'}).join("")+'</div>'+billHTML(b)+'<a class="btn big" href="#pay">Continue to payment</a>':'<div class="empty"><b>Your cart is empty</b>Open a restaurant and add a dish to get started.</div>')}
+function pm(k){$("pf").innerHTML=k==="upi"?'<label class="f">UPI ID<input id="upi" placeholder="name@bank" autocomplete="off"></label>':k==="card"?'<label class="f">Card number<input id="cn" inputmode="numeric" placeholder="1234 5678 9012 3456" autocomplete="off"></label><div class="line"><label class="f">Expiry<input id="ex" placeholder="MM/YY" autocomplete="off"></label><label class="f">CVV<input id="cv" inputmode="numeric" maxlength="4" autocomplete="off"></label></div>':'<p class="meta">Pay in cash to the delivery partner when your order arrives.</p>'}
+function payV(){view("pay");var b=bill();
+  $("v-pay").innerHTML='<a class="back" href="#cart">‹ Back to cart</a><h2>Checkout</h2><div class="two"><div><div class="panel"><h3>Delivery details</h3><label class="f">Address<input id="addr" value="Sector 15, Faridabad"></label><label class="f">Phone number<input id="ph" inputmode="tel" placeholder="10-digit mobile number"></label></div><div class="panel"><h3>Payment method</h3><label class="pm"><input type="radio" name="pm" value="upi" checked> UPI</label><label class="pm"><input type="radio" name="pm" value="card"> Credit or debit card</label><label class="pm"><input type="radio" name="pm" value="cod"> Cash on delivery</label><div id="pf"></div><p class="note">Demo only: no real payment is taken. Please do not enter real card or UPI details.</p><p class="err" id="err" role="alert"></p></div></div><aside>'+billHTML(b)+'<button class="btn big" id="paybtn" type="button">Pay '+rs(b.g)+'</button></aside></div>';pm("upi")}
+function doneV(){view("done");var o=last,how=o.m==="cod"?"Pay "+rs(o.b.g)+" in cash on delivery":"Paid "+rs(o.b.g)+" by "+(o.m==="upi"?"UPI":"card");
+  $("v-done").innerHTML='<div class="center"><div class="ok" aria-hidden="true">✓</div><h2>Order confirmed</h2><p class="meta">Order '+o.id+' from '+esc(o.r)+' is being prepared. Estimated arrival: 35 minutes.</p><div class="panel"><h3>Order summary</h3>'+Object.keys(o.it).map(function(k){return '<div class="line"><span>'+o.it[k].q+' × '+esc(k)+'</span><span>'+rs(o.it[k].p*o.it[k].q)+'</span></div>'}).join("")+'<div class="line tot"><span>'+how+'</span><span>'+rs(o.b.g)+'</span></div><div class="meta">Delivering to: '+esc(o.a)+'</div></div><a class="btn big" href="#home">Back to home</a></div>'}
+function route(){var h=location.hash.slice(1)||"home",m=h.match(/^menu-(\d+)$/);
+  window.scrollTo(0,0);
+  if(m&&R[+m[1]])return menu(+m[1]);
+  if(h==="cart")return cartV();
+  if(h==="pay"){if(!cnt()){location.hash="cart";return}return payV()}
+  if(h==="done"){if(!last){location.hash="home";return}return doneV()}
+  view("home");var t=(h==="restaurants"||h==="app")&&$(h);if(t)t.scrollIntoView()}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-n]");if(!b)return;var h=location.hash.slice(1),m=h.match(/^menu-(\d+)$/);
+  if(m){chg(+m[1],b.dataset.n,+b.dataset.d);menu(+m[1])}else if(h==="cart"&&C.r>=0){chg(C.r,b.dataset.n,+b.dataset.d);cartV()}});
+document.addEventListener("change",function(e){if(e.target.name==="pm")pm(e.target.value)});
+document.addEventListener("click",function(e){if(e.target.id!=="paybtn")return;
+  var m=document.querySelector('input[name=pm]:checked').value,er="",a=$("addr").value.trim(),p=$("ph").value.replace(/\D/g,"");
+  if(!a)er="Enter a delivery address.";
+  else if(p.length!==10)er="Enter a 10-digit phone number.";
+  else if(m==="upi"&&!/^[\w.\-]+@\w+$/.test($("upi").value.trim()))er="Enter a valid UPI ID, like name@bank.";
+  else if(m==="card"&&($("cn").value.replace(/\s/g,"").length<16||!/^\d\d\/\d\d$/.test($("ex").value.trim())||$("cv").value.length<3))er="Check the card number, expiry (MM/YY) and CVV.";
+  $("err").textContent=er;if(er)return;
+  var btn=e.target;btn.disabled=true;btn.textContent="Processing payment…";
+  setTimeout(function(){last={id:"TF"+Math.floor(100000+Math.random()*900000),r:R[C.r].n,it:C.it,b:bill(),m:m,a:a};C={r:-1,it:{}};badge();location.hash="done"},1800)});
+window.addEventListener("hashchange",route);
+chips();render();route();
 </script>
 </body>
 </html>
