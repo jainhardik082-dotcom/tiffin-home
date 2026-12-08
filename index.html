@@ -105,15 +105,24 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0;color:var
 .center{text-align:center;max-width:520px;margin:0 auto}
 .center .panel{text-align:left}
 #v-menu,#v-cart,#v-pay,#v-done{padding-bottom:90px}
+body.lg .nav a:not(.logo),body.lg .nav .btn{display:none}
+.tabs{display:flex;gap:10px}
+.sc{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+footer a{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
 <header><div class="wrap nav">
   <a class="logo" href="#home" style="text-decoration:none;color:var(--accent)">tiffin</a><div class="sp"></div>
   <a href="#restaurants">Restaurants</a><a href="#app">Get the app</a>
   <a class="btn ghost" href="#cart" style="text-decoration:none">🛒 Cart <b id="cc">0</b></a>
-  <button class="btn" data-toast="Sign up is not connected in this demo.">Sign up</button>
+  <button class="btn" id="out" type="button" hidden>Sign out</button>
 </div></header>
 
 <main class="wrap">
@@ -155,10 +164,11 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0;color:var
     <button class="btn" data-toast="App links are not connected in this demo.">Send me a download link</button>
   </div></section>
 </div>
-<div id="v-menu" hidden></div><div id="v-cart" hidden></div><div id="v-pay" hidden></div><div id="v-done" hidden></div>
+<div id="v-login" hidden></div><div id="v-admin" hidden></div><div id="v-menu" hidden></div><div id="v-cart" hidden></div><div id="v-pay" hidden></div><div id="v-done" hidden></div>
 </main>
 
-<footer><div class="wrap">© 2026 Tiffin. Sample restaurants and prices for demonstration only.</div></footer>
+<footer><div class="wrap">© 2026 Tiffin. Sample restaurants and prices for demonstration only. <a id="adm" href="#admin" hidden>Customer data</a></div></footer>
+<div id="rc"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -232,18 +242,23 @@ function chg(ri,name,dl){
   o.q+=dl;if(o.q<=0)delete C.it[name];if(!cnt())C.r=-1;badge()}
 function qty(n,q){return '<span class="qty"><button data-n="'+esc(n)+'" data-d="-1" aria-label="Remove one '+esc(n)+'">−</button><b>'+q+'</b><button data-n="'+esc(n)+'" data-d="1" aria-label="Add one '+esc(n)+'">+</button></span>'}
 function billHTML(b){return '<div class="panel"><h3>Bill details</h3><div class="line"><span>Item total</span><span>'+rs(b.s)+'</span></div><div class="line"><span>Delivery fee</span><span>'+(b.d?rs(b.d):"Free")+'</span></div><div class="line"><span>Taxes (5%)</span><span>'+rs(b.t)+'</span></div><div class="line tot"><span>To pay</span><span>'+rs(b.g)+'</span></div></div>'}
-function view(id){["home","menu","cart","pay","done"].forEach(function(v){$("v-"+v).hidden=v!==id})}
+function view(id){["home","menu","cart","pay","done","login","admin"].forEach(function(v){$("v-"+v).hidden=v!==id});document.body.classList.toggle("lg",id==="login");$("out").hidden=!me;$("adm").hidden=!(me&&isOwner)}
 function menu(ri){var r=R[ri];view("menu");
   $("v-menu").innerHTML='<a class="back" href="#home">‹ All restaurants</a><div class="mh" style="background:'+r.bg+'"><span aria-hidden="true">'+r.e+'</span><div><h2>'+esc(r.n)+'</h2><div>★ '+r.r.toFixed(1)+' · '+esc(r.c)+' · '+r.t+' min · ₹'+r.p+' for two</div>'+(r.o?'<div><b>'+esc(r.o)+'</b></div>':'')+'</div></div><div class="dishes">'+items(ri).map(function(d){var q=C.r===ri&&C.it[d[0]]?C.it[d[0]].q:0;return '<div class="dish"><span class="e" aria-hidden="true">'+d[3]+'</span><div class="info"><h3><i class="vd'+(d[2]?'':' nv')+'" title="'+(d[2]?'Veg':'Non-veg')+'"></i>'+esc(d[0])+'</h3><div class="meta">'+rs(d[1])+'</div></div>'+(q?qty(d[0],q):'<button class="add" data-n="'+esc(d[0])+'" data-d="1">Add</button>')+'</div>'}).join("")+'</div>'+(cnt()&&C.r===ri?'<a class="bar" href="#cart"><span>'+cnt()+(cnt()===1?' item · ':' items · ')+rs(bill().s)+'</span><span>View cart</span></a>':'')}
 function cartV(){view("cart");var n=cnt(),b=bill();
   $("v-cart").innerHTML='<a class="back" href="#'+(n?"menu-"+C.r:"home")+'">‹ '+(n?"Add more items":"Browse restaurants")+'</a><h2>Your cart</h2>'+(n?'<p class="meta">From '+esc(R[C.r].n)+'</p><div class="panel">'+Object.keys(C.it).map(function(k){var o=C.it[k];return '<div class="line"><span>'+o.e+' '+esc(k)+'</span>'+qty(k,o.q)+'<b>'+rs(o.p*o.q)+'</b></div>'}).join("")+'</div>'+billHTML(b)+'<a class="btn big" href="#pay">Continue to payment</a>':'<div class="empty"><b>Your cart is empty</b>Open a restaurant and add a dish to get started.</div>')}
 function pm(k){$("pf").innerHTML=k==="upi"?'<label class="f">UPI ID<input id="upi" placeholder="name@bank" autocomplete="off"></label>':k==="card"?'<label class="f">Card number<input id="cn" inputmode="numeric" placeholder="1234 5678 9012 3456" autocomplete="off"></label><div class="line"><label class="f">Expiry<input id="ex" placeholder="MM/YY" autocomplete="off"></label><label class="f">CVV<input id="cv" inputmode="numeric" maxlength="4" autocomplete="off"></label></div>':'<p class="meta">Pay in cash to the delivery partner when your order arrives.</p>'}
 function payV(){view("pay");var b=bill();
-  $("v-pay").innerHTML='<a class="back" href="#cart">‹ Back to cart</a><h2>Checkout</h2><div class="two"><div><div class="panel"><h3>Delivery details</h3><label class="f">Address<input id="addr" value="Sector 15, Faridabad"></label><label class="f">Phone number<input id="ph" inputmode="tel" placeholder="10-digit mobile number"></label></div><div class="panel"><h3>Payment method</h3><label class="pm"><input type="radio" name="pm" value="upi" checked> UPI</label><label class="pm"><input type="radio" name="pm" value="card"> Credit or debit card</label><label class="pm"><input type="radio" name="pm" value="cod"> Cash on delivery</label><div id="pf"></div><p class="note">Demo only: no real payment is taken. Please do not enter real card or UPI details.</p><p class="err" id="err" role="alert"></p></div></div><aside>'+billHTML(b)+'<button class="btn big" id="paybtn" type="button">Pay '+rs(b.g)+'</button></aside></div>';pm("upi")}
+  $("v-pay").innerHTML='<a class="back" href="#cart">‹ Back to cart</a><h2>Checkout</h2><div class="two"><div><div class="panel"><h3>Delivery details</h3><label class="f">Address<input id="addr" value="Sector 15, Faridabad"></label><label class="f">Phone number<input id="ph" inputmode="tel" placeholder="10-digit mobile number" value="'+esc(me&&me.type==="phone"?me.contact:"")+'"></label></div><div class="panel"><h3>Payment method</h3><label class="pm"><input type="radio" name="pm" value="upi" checked> UPI</label><label class="pm"><input type="radio" name="pm" value="card"> Credit or debit card</label><label class="pm"><input type="radio" name="pm" value="cod"> Cash on delivery</label><div id="pf"></div><p class="note">Demo only: no real payment is taken. Please do not enter real card or UPI details.</p><p class="err" id="err" role="alert"></p></div></div><aside>'+billHTML(b)+'<button class="btn big" id="paybtn" type="button">Pay '+rs(b.g)+'</button></aside></div>';pm("upi")}
 function doneV(){view("done");var o=last,how=o.m==="cod"?"Pay "+rs(o.b.g)+" in cash on delivery":"Paid "+rs(o.b.g)+" by "+(o.m==="upi"?"UPI":"card");
   $("v-done").innerHTML='<div class="center"><div class="ok" aria-hidden="true">✓</div><h2>Order confirmed</h2><p class="meta">Order '+o.id+' from '+esc(o.r)+' is being prepared. Estimated arrival: 35 minutes.</p><div class="panel"><h3>Order summary</h3>'+Object.keys(o.it).map(function(k){return '<div class="line"><span>'+o.it[k].q+' × '+esc(k)+'</span><span>'+rs(o.it[k].p*o.it[k].q)+'</span></div>'}).join("")+'<div class="line tot"><span>'+how+'</span><span>'+rs(o.b.g)+'</span></div><div class="meta">Delivering to: '+esc(o.a)+'</div></div><a class="btn big" href="#home">Back to home</a></div>'}
 function route(){var h=location.hash.slice(1)||"home",m=h.match(/^menu-(\d+)$/);
   window.scrollTo(0,0);
+  if(unsub&&h!=="admin"){unsub();unsub=null}
+  if(!me&&h!=="login"){location.hash="login";return}
+  if(me&&h==="login"){location.hash="home";return}
+  if(h==="login")return loginV();
+  if(h==="admin")return adminV();
   if(m&&R[+m[1]])return menu(+m[1]);
   if(h==="cart")return cartV();
   if(h==="pay"){if(!cnt()){location.hash="cart";return}return payV()}
@@ -260,7 +275,110 @@ document.addEventListener("click",function(e){if(e.target.id!=="paybtn")return;
   else if(m==="card"&&($("cn").value.replace(/\s/g,"").length<16||!/^\d\d\/\d\d$/.test($("ex").value.trim())||$("cv").value.length<3))er="Check the card number, expiry (MM/YY) and CVV.";
   $("err").textContent=er;if(er)return;
   var btn=e.target;btn.disabled=true;btn.textContent="Processing payment…";
-  setTimeout(function(){last={id:"TF"+Math.floor(100000+Math.random()*900000),r:R[C.r].n,it:C.it,b:bill(),m:m,a:a};C={r:-1,it:{}};badge();location.hash="done"},1800)});
+  setTimeout(function(){last={id:"TF"+Math.floor(100000+Math.random()*900000),r:R[C.r].n,it:C.it,b:bill(),m:m,a:a};C={r:-1,it:{}};saveOrder(last,p);badge();location.hash="done"},1800)});
+
+var me=null,db=null,uid=null,isOwner=false,lt="phone",unsub=null,rows=[];
+try{me=JSON.parse(sessionStorage.getItem("tf_me")||"null")}catch(e){}
+if(window.claude&&claude.use){
+  claude.use("user").then(function(u){if(!u)return;u.id().then(function(i){uid=i});u.isOwner().then(function(o){isOwner=!!o;$("adm").hidden=!(o&&me)})}).catch(function(){});
+  claude.use("db").then(function(d){db=d}).catch(function(){});
+}
+function loginV(){view("login");
+  $("v-login").innerHTML='<div class="center"><h2>Sign in to Tiffin</h2><p class="meta">Enter your phone number or email to start ordering.</p><div class="panel"><div class="tabs"><button class="pill" data-lt="phone" aria-pressed="'+(lt==="phone")+'">Phone</button><button class="pill" data-lt="email" aria-pressed="'+(lt==="email")+'">Email</button></div><label class="f">Your name (optional)<input id="nm" autocomplete="name"></label><label class="f">'+(lt==="phone"?'Mobile number<input id="ct" inputmode="tel" placeholder="10-digit number" autocomplete="tel">':'Email address<input id="ct" type="email" placeholder="you@example.com" autocomplete="email">')+'</label><p class="err" id="lerr" role="alert"></p><button class="btn big" id="lgo" type="button">Continue</button><p class="note">Demo sign-in: no OTP or password is checked. Your details are saved to the store customer list.</p></div></div>'}
+function signIn(type,contact,name){
+  me={type:type,contact:contact,name:name};try{sessionStorage.setItem("tf_me",JSON.stringify(me))}catch(e){}
+  if(db&&uid){var ref=db.collection("customers").doc(uid),now=new Date().toISOString();
+    ref.get().then(function(sn){if(sn.exists){var o=sn.data();return ref.update({type:type,contact:contact,name:name||o.name||"",lastLogin:now,signIns:(o.signIns||0)+1})}
+      return ref.set({type:type,contact:contact,name:name,firstSeen:now,lastLogin:now,signIns:1,orders:{}})}).catch(function(){toast("Could not save your details.")})}
+  else toast("Signed in. Backend not connected, so details are not saved.");
+  location.hash="home"}
+function saveOrder(o,phone){if(!db||!uid||!me)return;var ord={};
+  ord[o.id]={restaurant:o.r,total:o.b.g,payment:o.m,address:o.a,placedAt:new Date().toISOString(),items:Object.keys(o.it).map(function(k){return o.it[k].q+" x "+k})};
+  db.collection("customers").doc(uid).update({phone:phone,address:o.a,orders:ord}).catch(function(){})}
+function adminV(){view("admin");
+  $("v-admin").innerHTML='<a class="back" href="#home">‹ Back to store</a><h2>Customer data</h2><div id="al" class="meta">Loading…</div><div id="at"></div>';
+  if(!db){$("al").textContent="Backend not connected. Open the Claude link as the owner to see saved customers.";return}
+  if(unsub)unsub();
+  var tm=setTimeout(function(){var a=$("al");if(a)a.textContent="Can’t reach the data yet. It may be out of date."},10000);
+  unsub=db.collection("customers").onSnapshot(function(sn){clearTimeout(tm);rows=sn.docs.map(function(d){var o=d.data();o.id=d.id;return o});drawAdmin()},function(){clearTimeout(tm);var a=$("al");if(a)a.textContent="You do not have access to customer data."})}
+function stat(r){var o=r.orders||{},k=Object.keys(o),t=0;k.forEach(function(x){t+=o[x].total||0});return{n:k.length,t:t}}
+function drawAdmin(){var a=$("al");if(!a)return;
+  a.textContent=rows.length+(rows.length===1?" customer":" customers")+" saved";
+  var hd=["Contact","Type","Name","Phone","Last address","Sign-ins","Orders","Spent","Last login"];
+  $("at").innerHTML=rows.length?'<p><button class="btn" id="csv" type="button">Download CSV</button></p><div class="sc"><table class="tbl"><thead><tr>'+hd.map(function(h){return '<th>'+h+'</th>'}).join("")+'</tr></thead><tbody>'+rows.map(function(r){var t=stat(r);return '<tr><td>'+esc(r.contact||"")+'</td><td>'+esc(r.type||"")+'</td><td>'+esc(r.name||"")+'</td><td>'+esc(r.phone||"")+'</td><td>'+esc(r.address||"")+'</td><td>'+(r.signIns||0)+'</td><td>'+t.n+'</td><td>'+rs(t.t)+'</td><td>'+esc((r.lastLogin||"").slice(0,16).replace("T"," "))+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty"><b>No customers yet</b>They appear here as people sign in.</div>'}
+function q(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-lt]");if(t){lt=t.dataset.lt;loginV();return}
+  if(e.target.id==="lgo"){var v=$("ct").value.trim(),er="";
+    if(lt==="phone"){var d=v.replace(/\D/g,"");if(d.length===12&&d.indexOf("91")===0)d=d.slice(2);if(d.length!==10)er="Enter a valid 10-digit mobile number.";else v=d}
+    else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))er="Enter a valid email address.";
+    $("lerr").textContent=er;if(er)return;var nm=$("nm").value.trim();if(lt==="phone")startOtp(v,nm);else signIn(lt,v,nm);return}
+  if(e.target.id==="out"){me=null;try{sessionStorage.removeItem("tf_me")}catch(x){}location.hash="login";toast("Signed out");return}
+  if(e.target.id==="csv"){var h="Contact,Type,Name,Phone,Last address,Sign-ins,Orders,Spent,First seen,Last login",
+    c=[h].concat(rows.map(function(r){var t=stat(r);return [r.contact,r.type,r.name,r.phone,r.address,r.signIns,t.n,t.t,r.firstSeen,r.lastLogin].map(q).join(",")})).join("\n");
+    saveCsv(c)}});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.closest("#v-login")){var b=$("lgo")||$("fvgo");if(b)b.click()}});
+var pend=null,cool=0,ctm=null;
+/* To send a real SMS, replace the demo code below with a call to your backend (Firebase Auth, MSG91, Twilio Verify). The code must be generated and checked on the server, never in the browser. */
+function startOtp(ph,nm){pend={ph:ph,nm:nm,code:String(Math.floor(100000+Math.random()*900000)),tries:0,exp:Date.now()+300000};otpV();cooldown()}
+function cooldown(){cool=30;clearInterval(ctm);ctm=setInterval(function(){cool--;var r=$("rs");if(!r){clearInterval(ctm);return}r.disabled=cool>0;r.textContent=cool>0?"Resend code in "+cool+"s":"Resend code";if(cool<=0)clearInterval(ctm)},1000)}
+function otpV(){view("login");
+  $("v-login").innerHTML='<div class="center"><h2>Enter the OTP</h2><p class="meta">We sent a 6-digit code to +91 '+esc(pend.ph.slice(0,2))+'••••••'+esc(pend.ph.slice(-2))+'.</p><div class="panel"><p class="note">Demo mode: no SMS is actually sent. Your code is <b>'+pend.code+'</b>.</p><label class="f">6-digit code<input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><p class="err" id="oerr" role="alert"></p><button class="btn big" id="vgo" type="button">Verify and continue</button><div class="line"><button class="pill" id="rs" type="button" disabled>Resend code in 30s</button><button class="pill" id="cn2" type="button">Change number</button></div></div></div>';$("otp").focus()}
+document.addEventListener("click",function(e){
+  if(e.target.id==="vgo"&&pend){var c=$("otp").value.trim(),er="";
+    if(Date.now()>pend.exp)er="This code has expired. Request a new one.";
+    else if(pend.tries>=3)er="Too many attempts. Request a new code.";
+    else if(c!==pend.code){pend.tries++;er="That code is not correct."}
+    $("oerr").textContent=er;if(!er){var q2=pend;pend=null;clearInterval(ctm);signIn("phone",q2.ph,q2.nm)}return}
+  if(e.target.id==="rs"&&pend){startOtp(pend.ph,pend.nm);toast("New code generated");return}
+  if(e.target.id==="cn2"){pend=null;clearInterval(ctm);loginV()}});
+
+/* ===== FIREBASE: paste your own web app settings here (Firebase console > Project settings > Your apps) ===== */
+var FB={apiKey:"AIzaSyA7wMLHrch7liFUTEAOeUfjAgNIan8EMX8",authDomain:"tiffin-1e309.firebaseapp.com",projectId:"tiffin-1e309",appId:"1:269219919929:web:0d36db958850af2801b5e8"};
+var fauth=null,fdb=null,rv=null,conf=null;
+if(window.firebase&&FB.apiKey.indexOf("PASTE")!==0){firebase.initializeApp(FB);fauth=firebase.auth();fdb=firebase.firestore()}
+function fmsg(er){var c=er&&er.code;return c==="auth/invalid-phone-number"?"That phone number does not look right.":c==="auth/too-many-requests"?"Too many attempts. Please try again later.":c==="auth/billing-not-enabled"?"SMS needs billing turned on for the Firebase project.":c==="auth/captcha-check-failed"?"Security check failed. Refresh and try again.":"Could not send the code. Please try again."}
+function resetRv(){try{if(rv)rv.clear()}catch(x){}rv=null}
+function loginV(){lt="phone";view("login");
+  $("v-login").innerHTML='<div class="center"><h2>Sign in to Tiffin</h2><p class="meta">Enter your mobile number. We will text you a code.</p><div class="panel"><label class="f">Your name (optional)<input id="nm" autocomplete="name"></label><label class="f">Mobile number (India)<input id="ct" inputmode="tel" placeholder="10-digit number" autocomplete="tel"></label><p class="err" id="lerr" role="alert"></p><button class="btn big" id="lgo" type="button">Send code</button></div></div>'}
+function startOtp(ph,nm){pend={ph:ph,nm:nm,tries:0};var b=$("lgo");if(b){b.disabled=true;b.textContent="Sending code…"}
+  function fail(m){var el=$("lerr")||$("oerr");if(el)el.textContent=m;if(b){b.disabled=false;b.textContent="Send code"}}
+  if(!fauth){fail("Add your Firebase settings to index.html first.");return}
+  if(!rv)rv=new firebase.auth.RecaptchaVerifier("rc",{size:"invisible"});
+  fauth.signInWithPhoneNumber("+91"+ph,rv).then(function(cr){conf=cr;otpV();cooldown()}).catch(function(er){resetRv();fail(fmsg(er))})}
+function cooldown(){cool=30;clearInterval(ctm);ctm=setInterval(function(){cool--;var r=$("frs");if(!r){clearInterval(ctm);return}r.disabled=cool>0;r.textContent=cool>0?"Resend code in "+cool+"s":"Resend code";if(cool<=0)clearInterval(ctm)},1000)}
+function otpV(){view("login");
+  $("v-login").innerHTML='<div class="center"><h2>Enter the OTP</h2><p class="meta">We sent a 6-digit code to +91 '+esc(pend.ph.slice(0,2))+'••••••'+esc(pend.ph.slice(-2))+'.</p><div class="panel"><label class="f">6-digit code<input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><p class="err" id="oerr" role="alert"></p><button class="btn big" id="fvgo" type="button">Verify and continue</button><div class="line"><button class="pill" id="frs" type="button" disabled>Resend code in 30s</button><button class="pill" id="cn2" type="button">Change number</button></div></div></div>';$("otp").focus()}
+function fsignIn(u,q2){
+  me={type:"phone",contact:q2.ph,name:q2.nm};try{sessionStorage.setItem("tf_me",JSON.stringify(me))}catch(x){}
+  var ref=fdb.collection("customers").doc(u.uid),now=new Date().toISOString();
+  ref.get().then(function(sn){var o=sn.exists?sn.data():{};
+    var d={type:"phone",contact:q2.ph,phone:q2.ph,lastLogin:now,signIns:(o.signIns||0)+1};
+    if(q2.nm)d.name=q2.nm;if(!sn.exists)d.firstSeen=now;
+    return ref.set(d,{merge:true})}).catch(function(){toast("Signed in, but your details could not be saved.")});
+  conf=null;pend=null;clearInterval(ctm);location.hash="home"}
+function saveOrder(o,phone){if(!fdb||!fauth||!fauth.currentUser||!me)return;var ord={};
+  ord[o.id]={restaurant:o.r,total:o.b.g,payment:o.m,address:o.a,placedAt:new Date().toISOString(),items:Object.keys(o.it).map(function(k){return o.it[k].q+" x "+k})};
+  fdb.collection("customers").doc(fauth.currentUser.uid).set({phone:phone,address:o.a,orders:ord},{merge:true}).catch(function(){toast("Order placed, but it could not be saved.")})}
+function adminV(){view("admin");
+  $("v-admin").innerHTML='<a class="back" href="#home">‹ Back to store</a><h2>Customer data</h2><div id="al" class="meta">Loading…</div><div id="at"></div>';
+  if(!fdb){$("al").textContent="Firebase is not set up yet.";return}
+  if(unsub)unsub();
+  unsub=fdb.collection("customers").onSnapshot(function(sn){rows=sn.docs.map(function(d){var o=d.data();o.id=d.id;return o});drawAdmin()},function(){var a=$("al");if(a)a.textContent="You do not have access to customer data."})}
+function saveCsv(c){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));a.download="tiffin-customers.csv";document.body.appendChild(a);a.click();a.remove()}
+document.addEventListener("click",function(e){
+  if(e.target.id==="fvgo"&&conf){var c=$("otp").value.trim();
+    if(!/^\d{6}$/.test(c)){$("oerr").textContent="Enter the 6-digit code.";return}
+    var b=e.target;b.disabled=true;b.textContent="Verifying…";
+    conf.confirm(c).then(function(r){fsignIn(r.user,pend||{ph:"",nm:""})}).catch(function(er){b.disabled=false;b.textContent="Verify and continue";
+      $("oerr").textContent=er.code==="auth/invalid-verification-code"?"That code is not correct.":er.code==="auth/code-expired"?"This code has expired. Request a new one.":fmsg(er)});return}
+  if(e.target.id==="frs"&&pend){resetRv();startOtp(pend.ph,pend.nm);return}
+  if(e.target.id==="cn2"){resetRv();conf=null}
+  if(e.target.id==="out"&&fauth)fauth.signOut()});
+if(fauth)fauth.onAuthStateChanged(function(u){
+  if(u){isOwner=true;if(!me){me={type:"phone",contact:(u.phoneNumber||"").slice(-10),name:""}}}
+  else{me=null;try{sessionStorage.removeItem("tf_me")}catch(x){}}
+  route()});
 window.addEventListener("hashchange",route);
 chips();render();route();
 </script>
